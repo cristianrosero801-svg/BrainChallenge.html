@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BrainChallenge: aprende, razona y supera desafíos por niveles.">
+  <title>BrainChallenge | Desafía tu mente</title>
+  <style>
+*{box-sizing:border-box}
+:root{--bg:#0c0b17;--panel:#191729;--panel2:#211d36;--line:#302849;--purple:#8b5cf6;--purple2:#a78bfa;--text:#f7f5ff;--muted:#aaa5bb;--green:#39c98a;--red:#ff6b7a}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+.topbar{height:82px;border-bottom:1px solid #29243a;display:flex;align-items:center;justify-content:space-between;padding:0 max(calc((100vw - 1500px)/2),5vw)}
+.brand{text-decoration:none;color:var(--purple2);font-size:24px;font-weight:800;letter-spacing:-.5px}.brand>span{margin-right:5px}.brand-light{color:#fff}
+.top-actions{display:flex;align-items:center;gap:14px}.player-label{color:var(--muted);font-size:14px}
+.container{max-width:1060px;margin:auto;padding:48px 24px 28px}
+.hero{text-align:center;margin-bottom:48px}.eyebrow{color:var(--purple2);font-size:11px;font-weight:800;letter-spacing:1.8px}
+.hero h1{font-size:clamp(34px,5vw,46px);margin:13px 0}.hero h1 span{color:var(--purple2)}
+.hero p{color:var(--muted);font-size:16px;margin:0 auto;max-width:650px;line-height:1.6}
+.stats{display:flex;justify-content:center;gap:14px;margin:30px auto 0;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 25px;min-width:145px;display:flex;flex-direction:column;gap:5px}
+.stat strong{font-size:23px;color:var(--purple2)}.stat span{font-size:12px;color:var(--muted)}
+.section-heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:16px}
+h2{font-size:23px;margin:7px 0 0}.pill,.category-tag{border:1px solid var(--line);background:#211b34;color:var(--purple2);border-radius:30px;padding:8px 13px;font-size:12px}
+.progress-track,.question-track{height:8px;background:#272238;border-radius:20px;overflow:hidden;margin-bottom:20px}.progress-fill,.question-fill{height:100%;width:0;background:linear-gradient(90deg,#7950e8,#b18aff);border-radius:20px;transition:width .3s}
+.levels-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.level-card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:21px;min-height:170px;display:flex;flex-direction:column;gap:9px;transition:.2s}
+.level-card.available{cursor:pointer}.level-card.available:hover{transform:translateY(-3px);border-color:var(--purple)}
+.level-card.locked{opacity:.48}.level-card.done{border-color:#286c56}
+.level-head{display:flex;justify-content:space-between;align-items:center}.level-number{font-size:11px;color:var(--purple2);font-weight:bold;letter-spacing:1px}.level-icon{font-size:22px}
+.level-card h3{margin:2px 0;font-size:17px}.level-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.45;flex:1}
+.level-bottom{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+.button{border:0;border-radius:10px;background:var(--purple);color:white;font-weight:700;padding:12px 19px;cursor:pointer;transition:.2s}.button:hover{background:#7545e5;transform:translateY(-1px)}.button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.button-small{padding:10px 15px;font-size:12px}.button-outline{background:transparent;border:1px solid var(--line);color:var(--purple2)}.button-outline:hover{background:#211b34}
+.quiz-panel,.result-panel,.rules{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
+.hidden{display:none!important}.quiz-top{display:flex;justify-content:space-between;align-items:center}.icon-button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:9px;padding:8px 12px;cursor:pointer}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;margin:24px 0 12px;color:var(--muted);font-size:13px}.question-track{height:6px;margin-bottom:25px}
+.question-text{font-size:21px;line-height:1.45;margin:0 0 20px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.answer{background:#211e32;border:1px solid #39304e;color:var(--text);padding:15px;text-align:left;border-radius:11px;cursor:pointer;font-size:14px;line-height:1.4}
+.answer:hover:not(:disabled){border-color:var(--purple2);background:#29223e}.answer:disabled{cursor:default}.answer.correct{border-color:var(--green);background:#15372f}.answer.wrong{border-color:var(--red);background:#3a202c}
+.feedback{margin-top:16px;padding:14px;border-radius:11px;font-size:14px;line-height:1.5}.feedback.good{background:#14362d;border:1px solid #286c56}.feedback.bad{background:#3a202c;border:1px solid #713746}
+.quiz-footer{display:flex;justify-content:space-between;align-items:center;margin-top:22px;color:var(--muted);font-size:13px}
+.result-panel{text-align:center;padding:35px 25px}.result-icon{font-size:45px;margin-bottom:10px}.result-panel h2{font-size:28px;margin:10px 0}.result-panel>p{color:var(--muted);line-height:1.5}.result-score{display:flex;flex-direction:column;margin:20px 0}.result-score strong{font-size:36px;color:var(--purple2)}.result-score span{font-size:13px;color:var(--muted)}.result-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.rules{margin-top:38px}.rules h2{margin-bottom:20px}.rules-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.rules-grid article{padding:5px}.rules-grid article>span{font-size:24px}.rules-grid h3{font-size:15px;margin:10px 0 7px}.rules-grid p{font-size:13px;color:var(--muted);line-height:1.55;margin:0}
+footer{text-align:center;color:#777286;font-size:13px;padding:50px 0 10px}
+@media(max-width:750px){.levels-grid{grid-template-columns:repeat(2,1fr)}.rules-grid{grid-template-columns:1fr}.container{padding-top:35px}.topbar{padding:0 20px}.brand{font-size:20px}}
+@media(max-width:520px){.levels-grid{grid-template-columns:1fr}.answers{grid-template-columns:1fr}.section-heading{align-items:start;flex-direction:column}.stat{min-width:calc(33.33% - 10px);padding:12px 8px}.stat span{font-size:10px}.quiz-panel{padding:19px}.player-label{display:none}}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="BrainChallenge inicio"><span>🧠</span> Brain<span class="brand-light">Challenge</span></a>
+    <div class="top-actions">
+      <span id="playerLabel" class="player-label">Jugador</span>
+      <button id="nameButton" class="button button-small button-outline">Cambiar nombre</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">APRENDE · JUEGA · SUPERA TUS LÍMITES</div>
+      <h1>Desafía tu <span>mente</span></h1>
+      <p>Responde preguntas de todo tipo, demuestra lo que sabes y desbloquea nuevos retos.</p>
+      <div class="stats">
+        <div class="stat"><strong id="completedStat">0</strong><span>Niveles superados</span></div>
+        <div class="stat"><strong id="pointsStat">0</strong><span>Puntos obtenidos</span></div>
+        <div class="stat"><strong id="progressStat">0%</strong><span>Progreso total</span></div>
+      </div>
+    </section>
+
+    <section class="level-section">
+      <div class="section-heading">
+        <div><span class="eyebrow">TU CAMINO</span><h2>Selecciona tu nivel</h2></div>
+        <span class="pill" id="levelStatus">Nivel 1 disponible</span>
+      </div>
+      <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+      <div id="levelsGrid" class="levels-grid"></div>
+    </section>
+
+    <section id="quizPanel" class="quiz-panel hidden" aria-live="polite">
+      <div class="quiz-top">
+        <div><span class="eyebrow" id="quizEyebrow">NIVEL 1</span><h2 id="quizTitle">Desafío inicial</h2></div>
+        <button id="closeQuiz" class="icon-button" aria-label="Cerrar desafío">✕</button>
+      </div>
+      <div class="quiz-meta">
+        <span id="questionCounter">Pregunta 1 de 5</span>
+        <span id="categoryTag" class="category-tag">Cultura general</span>
+      </div>
+      <div class="question-track"><div id="questionProgress" class="question-fill"></div></div>
+      <h3 id="questionText" class="question-text"></h3>
+      <div id="answers" class="answers"></div>
+      <div id="feedback" class="feedback hidden"></div>
+      <div class="quiz-footer">
+        <span id="scoreLabel">Aciertos: 0</span>
+        <button id="nextButton" class="button" disabled>Siguiente pregunta</button>
+      </div>
+    </section>
+
+    <section id="resultPanel" class="result-panel hidden" aria-live="polite">
+      <div class="result-icon" id="resultIcon">🏆</div>
+      <span class="eyebrow">RESULTADO DEL NIVEL</span>
+      <h2 id="resultTitle">¡Buen trabajo!</h2>
+      <p id="resultMessage"></p>
+      <div class="result-score"><strong id="resultScore">0/5</strong><span>respuestas correctas</span></div>
+      <div class="result-actions">
+        <button id="retryButton" class="button button-outline">Repetir nivel</button>
+        <button id="continueButton" class="button hidden">Continuar al siguiente nivel →</button>
+      </div>
+    </section>
+
+    <section class="rules">
+      <h2>¿Cómo funciona?</h2>
+      <div class="rules-grid">
+        <article><span>🎯</span><h3>Responde 5 preguntas</h3><p>Cada nivel mezcla temas como ciencia, historia, matemáticas, tecnología, naturaleza y más.</p></article>
+        <article><span>🔒</span><h3>Supera para avanzar</h3><p>Necesitas al menos 4 respuestas correctas de 5. Los siguientes niveles permanecerán bloqueados hasta lograrlo.</p></article>
+        <article><span>💡</span><h3>Aprende de tus errores</h3><p>Cuando falles, verás la respuesta correcta y una explicación breve para aprender.</p></article>
+      </div>
+    </section>
+    <footer>BrainChallenge © 2026 · Entrena tu mente todos los días 🧠</footer>
+  </main>
+  <script>
+const levels = [
+ {title:"Primeros pasos",desc:"Preguntas sencillas para calentar.",icon:"🌱",questions:[
+  q("¿Cuánto es 7 × 8?","Matemáticas",["54","56","64","48"],1,"7 multiplicado por 8 es 56."),
+  q("¿Cuál es el planeta conocido como el planeta rojo?","Ciencia",["Venus","Júpiter","Marte","Mercurio"],2,"Marte se ve rojizo por el óxido de hierro de su superficie."),
+  q("¿Cuántos lados tiene un triángulo?","Geometría",["Tres","Cuatro","Cinco","Seis"],0,"Un triángulo es un polígono de tres lados."),
+  q("¿En qué continente está Colombia?","Geografía",["Europa","América","Asia","África"],1,"Colombia está ubicada en el noroeste de América del Sur."),
+  q("¿Qué animal es conocido como el mejor amigo del hombre?","Naturaleza",["Gato","Caballo","Perro","Conejo"],2,"El perro recibe popularmente ese nombre por su relación cercana con las personas.")
+ ]},
+ {title:"Mente curiosa",desc:"Conocimientos generales y lenguaje.",icon:"🧩",questions:[
+  q("¿Cuál es el resultado de 144 ÷ 12?","Matemáticas",["10","11","12","14"],2,"12 × 12 = 144, por eso 144 ÷ 12 = 12."),
+  q("¿Quién escribió Don Quijote de la Mancha?","Literatura",["Gabriel García Márquez","Miguel de Cervantes","Pablo Neruda","Lope de Vega"],1,"Miguel de Cervantes publicó la primera parte en 1605."),
+  q("¿Cuál es el océano más grande?","Geografía",["Atlántico","Índico","Ártico","Pacífico"],3,"El océano Pacífico es el más extenso del planeta."),
+  q("¿Qué órgano bombea la sangre?","Ciencia",["Pulmón","Cerebro","Corazón","Hígado"],2,"El corazón impulsa la sangre a través del sistema circulatorio."),
+  q("¿Cuál palabra está escrita correctamente?","Lenguaje",["Hervir","Erbir","Herbir","Ervir"],0,"Hervir se escribe con h y con v.")
+ ]},
+ {title:"Explorador del saber",desc:"Historia, tecnología y razonamiento.",icon:"🧭",questions:[
+  q("¿En qué año llegó el ser humano a la Luna por primera vez?","Historia",["1959","1969","1979","1989"],1,"La misión Apolo 11 alunizó en julio de 1969."),
+  q("¿Qué significa CPU en informática?","Tecnología",["Control Personal Universal","Central Program Unit","Unidad Central de Procesamiento","Código Principal de Usuario"],2,"CPU significa Unidad Central de Procesamiento; ejecuta instrucciones de los programas."),
+  q("Si todos los zorbs son azules y Niko es un zorb, ¿qué se deduce?","Lógica",["Niko es azul","Niko es rojo","Niko no tiene color","No se puede saber"],0,"Si todos los elementos del grupo son azules, Niko también lo es."),
+  q("¿Cuál es la capital de Japón?","Geografía",["Kioto","Osaka","Tokio","Nagoya"],2,"Tokio es la capital de Japón."),
+  q("¿Qué gas absorben principalmente las plantas durante la fotosíntesis?","Biología",["Oxígeno","Dióxido de carbono","Nitrógeno","Helio"],1,"Las plantas toman dióxido de carbono y, con agua y luz, producen azúcares.")
+ ]},
+ {title:"Reto intermedio",desc:"Cálculo, ciencia y cultura.",icon:"⚙️",questions:[
+  q("¿Cuánto es el 15% de 240?","Matemáticas",["24","30","36","42"],2,"10% de 240 es 24 y 5% es 12; juntos suman 36."),
+  q("¿Qué científico formuló las leyes del movimiento clásico?","Ciencia",["Isaac Newton","Albert Einstein","Galileo Galilei","Nikola Tesla"],0,"Isaac Newton presentó sus tres leyes del movimiento en 1687."),
+  q("¿Cuál es el río más largo de Sudamérica?","Geografía",["Orinoco","Paraná","Magdalena","Amazonas"],3,"El Amazonas es el río más largo y caudaloso de Sudamérica."),
+  q("¿Qué tipo de palabra es rápidamente?","Lenguaje",["Sustantivo","Adverbio","Adjetivo","Verbo"],1,"Rápidamente es un adverbio de modo; indica cómo se realiza una acción."),
+  q("En una carrera adelantas a quien va segundo. ¿En qué puesto quedas?","Lógica",["Primero","Segundo","Tercero","Cuarto"],1,"Al adelantar al segundo ocupas su lugar: quedas segundo.")
+ ]},
+ {title:"Desafío avanzado",desc:"Preguntas que exigen conectar ideas.",icon:"🚀",questions:[
+  q("¿Cuál es la raíz cuadrada de 2025?","Matemáticas",["35","40","45","55"],2,"45 × 45 = 2025."),
+  q("¿Qué estructura celular contiene la mayor parte del ADN en células humanas?","Biología",["Ribosoma","Núcleo","Membrana","Citoplasma"],1,"El núcleo alberga la mayor parte del material genético de una célula humana."),
+  q("¿Qué tratado puso fin formalmente a la Primera Guerra Mundial con Alemania?","Historia",["Tratado de París","Tratado de Utrecht","Tratado de Versalles","Tratado de Roma"],2,"El Tratado de Versalles se firmó en 1919."),
+  q("¿Qué número sigue en la secuencia 2, 6, 12, 20, 30, ...?","Lógica",["36","40","42","44"],2,"Las diferencias son 4, 6, 8 y 10; sigue sumar 12: 30 + 12 = 42."),
+  q("¿Qué protocolo se utiliza habitualmente para transferir páginas web de forma segura?","Tecnología",["FTP","HTTP sin cifrar","HTTPS","SMTP"],2,"HTTPS cifra la comunicación entre el navegador y el servidor mediante TLS.")
+ ]},
+ {title:"Experto",desc:"Más precisión y pensamiento crítico.",icon:"🧠",questions:[
+  q("Si x + 1/x = 3, ¿cuánto vale x² + 1/x²?","Matemáticas",["5","7","9","11"],1,"Al elevar al cuadrado: 9 = x² + 2 + 1/x²; entonces el resultado es 7."),
+  q("¿Cuál es la unidad del Sistema Internacional para la resistencia eléctrica?","Física",["Voltio","Amperio","Ohmio","Vatio"],2,"La resistencia eléctrica se mide en ohmios, cuyo símbolo es Ω."),
+  q("¿Qué proceso produce gametos con la mitad del número de cromosomas?","Biología",["Mitosis","Meiosis","Fotosíntesis","Fisión"],1,"La meiosis reduce a la mitad el número de cromosomas para formar gametos."),
+  q("¿Qué filósofo es asociado con la alegoría de la caverna?","Filosofía",["Aristóteles","Sócrates","Platón","Epicuro"],2,"Platón presenta la alegoría de la caverna en el libro VII de La República."),
+  q("¿Cuál es la complejidad temporal de la búsqueda binaria en una lista ordenada?","Informática",["O(n)","O(log n)","O(n²)","O(1) siempre"],1,"En cada paso descarta aproximadamente la mitad de los elementos: O(log n).")
+ ]},
+ {title:"Maestro del conocimiento",desc:"Conocimientos variados de alta dificultad.",icon:"🏅",questions:[
+  q("¿Cuál es la derivada de ln(x), para x > 0?","Matemáticas",["x","1/x","ln(x)","eˣ"],1,"La derivada de la función logaritmo natural es 1/x."),
+  q("¿Qué fenómeno explica el cambio de frecuencia percibida cuando una fuente se acerca?","Física",["Efecto fotoeléctrico","Efecto Doppler","Difracción","Polarización"],1,"El efecto Doppler describe el cambio aparente de frecuencia por el movimiento relativo."),
+  q("¿Qué civilización desarrolló la escritura cuneiforme?","Historia",["Sumeria","Maya","Romana","Inca"],0,"La escritura cuneiforme surgió en la antigua Mesopotamia, asociada a los sumerios."),
+  q("¿Qué capa de la atmósfera contiene la mayor concentración de ozono?","Ciencias de la Tierra",["Troposfera","Estratosfera","Mesosfera","Termosfera"],1,"La capa de ozono se concentra principalmente en la estratosfera."),
+  q("En una base de datos relacional, ¿para qué sirve una clave foránea?","Tecnología",["Ordenar texto","Relacionar registros entre tablas","Cifrar contraseñas","Eliminar duplicados automáticamente"],1,"Una clave foránea referencia una clave de otra tabla y ayuda a mantener la integridad referencial.")
+ ]},
+ {title:"Élite",desc:"Desafíos complejos para mentes persistentes.",icon:"💎",questions:[
+  q("¿Cuál es el valor de la integral definida de 0 a 1 de 2x dx?","Matemáticas",["0","1","2","4"],1,"La antiderivada es x²; al evaluar entre 0 y 1 se obtiene 1."),
+  q("¿Qué científico propuso el principio de incertidumbre?","Física",["Niels Bohr","Werner Heisenberg","Max Planck","Erwin Schrödinger"],1,"Werner Heisenberg formuló el principio de incertidumbre en la mecánica cuántica."),
+  q("¿Qué acuerdo internacional de 2015 aborda el cambio climático?","Actualidad y ambiente",["Protocolo de Kioto","Acuerdo de París","Protocolo de Montreal","Convenio de Basilea"],1,"El Acuerdo de París busca limitar el calentamiento global mediante compromisos nacionales."),
+  q("¿Qué estructura de datos sigue el principio LIFO?","Informática",["Cola","Pila","Árbol","Grafo"],1,"LIFO significa último en entrar, primero en salir; es el comportamiento de una pila."),
+  q("¿Cuál es el determinante de la matriz [[2,1],[5,3]]?","Matemáticas",["1","6","11","-1"],0,"Para una matriz 2×2: 2×3 − 1×5 = 1.")
+ ]},
+ {title:"Leyenda",desc:"Un examen final con preguntas exigentes.",icon:"👑",questions:[
+  q("Si f(x)=x³−3x, ¿cuál es f'(2)?","Matemáticas",["6","9","12","15"],1,"La derivada es 3x²−3; al sustituir x=2: 12−3 = 9."),
+  q("¿Qué fenómeno describe la expansión del universo observada en las galaxias lejanas?","Astronomía",["Corrimiento al rojo cosmológico","Efecto invernadero","Precesión","Eclipse gravitacional"],0,"La expansión estira la longitud de onda de la luz, produciendo corrimiento al rojo cosmológico."),
+  q("¿Qué autor escribió la novela Cien años de soledad?","Literatura",["Mario Vargas Llosa","Julio Cortázar","Gabriel García Márquez","Jorge Luis Borges"],2,"Gabriel García Márquez publicó Cien años de soledad en 1967."),
+  q("En lógica, ¿qué expresa la proposición ¬(P ∧ Q) según De Morgan?","Lógica",["¬P ∧ ¬Q","¬P ∨ ¬Q","P ∨ Q","P ∧ ¬Q"],1,"La ley de De Morgan establece que negar una conjunción equivale a la disyunción de las negaciones."),
+  q("¿Cuál es el principal producto final de la glucólisis por cada molécula de glucosa?","Bioquímica",["1 piruvato","2 piruvatos","2 acetil-CoA","1 lactato obligatoriamente"],1,"La glucólisis transforma una glucosa en dos moléculas de piruvato y produce ATP y NADH.")
+ ]},
+ {title:"La gran meta",desc:"El último desafío: demuestra todo lo aprendido.",icon:"🏆",questions:[
+  q("¿Cuál es el valor de la suma de los ángulos interiores de un dodecágono?","Geometría",["1440°","1620°","1800°","1980°"],2,"La fórmula es (n−2)×180°. Para 12 lados: 10×180° = 1800°."),
+  q("¿Qué teorema relaciona los lados de un triángulo rectángulo?","Matemáticas",["Tales","Pitágoras","Fermat","Bayes"],1,"El teorema de Pitágoras establece que a²+b²=c² en un triángulo rectángulo."),
+  q("¿Qué mecanismo evolutivo describe el cambio aleatorio de frecuencias alélicas, especialmente en poblaciones pequeñas?","Biología",["Selección artificial","Deriva genética","Mutación dirigida","Flujo de energía"],1,"La deriva genética son cambios aleatorios en las frecuencias de variantes genéticas."),
+  q("¿Qué problema computacional pregunta si existe una solución verificable en tiempo polinómico?","Informática teórica",["P versus NP","Problema del viajante solamente","Ordenamiento estable","Problema de memoria"],0,"P versus NP pregunta, entre otras cosas, si todo problema cuya solución puede verificarse rápido también puede resolverse rápido."),
+  q("¿Qué principio económico indica que, manteniendo lo demás constante, al subir el precio suele bajar la cantidad demandada?","Economía",["Ley de la oferta","Ley de la demanda","Ventaja absoluta","Costo hundido"],1,"La ley de la demanda describe una relación inversa habitual entre precio y cantidad demandada, manteniendo lo demás constante.")
+ ]}
+];
+
+const extraQuestions = [
+ [
+  q("¿Cuántos minutos hay en dos horas y media?","Matemáticas",["120","130","150","180"],2,"Dos horas son 120 minutos y media hora son 30; en total, 150 minutos."),
+  q("¿Qué sentido permite percibir los olores?","Ciencia",["Vista","Olfato","Tacto","Gusto"],1,"El olfato es el sentido encargado de detectar sustancias químicas en el aire."),
+  q("¿Cuál es el satélite natural de la Tierra?","Astronomía",["Europa","Titán","La Luna","Fobos"],2,"La Luna es el único satélite natural permanente de la Tierra."),
+  q("¿Cuántos centímetros tiene un metro?","Matemáticas",["10","100","1.000","60"],1,"Un metro equivale a 100 centímetros."),
+  q("¿Qué instrumento se utiliza para medir la temperatura?","Ciencia",["Barómetro","Termómetro","Anemómetro","Cronómetro"],1,"El termómetro mide la temperatura.")
+ ],
+ [
+  q("¿Cuál es el antónimo de abundante?","Lenguaje",["Numeroso","Escaso","Amplio","Excesivo"],1,"Escaso significa que hay poco; es lo contrario de abundante."),
+  q("¿Qué país tiene forma de bota en el mapa?","Geografía",["Grecia","Italia","Portugal","Noruega"],1,"La península italiana tiene una forma característica semejante a una bota."),
+  q("¿Cuántos huesos tiene aproximadamente un adulto?","Biología",["106","206","306","406"],1,"El esqueleto humano adulto suele tener 206 huesos."),
+  q("¿Cuál es el resultado de 9²?","Matemáticas",["18","72","81","99"],2,"9² significa 9 multiplicado por 9, que es 81."),
+  q("¿Qué signo se coloca al final de una pregunta directa en español?","Lenguaje",["Punto","Coma","Signo de interrogación","Dos puntos"],2,"En español las preguntas directas llevan signos de apertura y cierre: ¿?")
+ ],
+ [
+  q("¿Qué lenguaje se utiliza principalmente para estructurar páginas web?","Tecnología",["HTML","SQL","Python","C++"],0,"HTML define la estructura y el contenido de una página web."),
+  q("¿Cuál es la capital de Australia?","Geografía",["Sídney","Melbourne","Canberra","Perth"],2,"Canberra es la capital de Australia."),
+  q("Si hoy es martes, ¿qué día será dentro de 10 días?","Lógica",["Jueves","Viernes","Sábado","Domingo"],1,"Siete días después será martes; tres días más tarde será viernes."),
+  q("¿Qué energía aprovechan los paneles solares fotovoltaicos?","Ciencia",["Eólica","Solar","Geotérmica","Mareomotriz"],1,"Los paneles fotovoltaicos convierten la luz solar en energía eléctrica."),
+  q("¿Cuál es el metal líquido a temperatura ambiente?","Ciencia",["Hierro","Mercurio","Cobre","Aluminio"],1,"El mercurio es un metal que permanece líquido a temperatura ambiente.")
+ ],
+ [
+  q("¿Cuánto es 3/4 de 200?","Matemáticas",["100","125","150","175"],2,"200 dividido entre 4 es 50; multiplicado por 3 da 150."),
+  q("¿En qué año comenzó la Revolución francesa?","Historia",["1776","1789","1810","1848"],1,"La Revolución francesa comenzó en 1789."),
+  q("¿Qué órgano del cuerpo produce la insulina?","Biología",["Páncreas","Riñón","Estómago","Bazo"],0,"El páncreas produce insulina, hormona que ayuda a regular la glucosa en sangre."),
+  q("¿Qué figura geométrica tiene exactamente ocho lados?","Geometría",["Hexágono","Heptágono","Octágono","Decágono"],2,"Un octágono es un polígono de ocho lados."),
+  q("¿Cuál es la moneda oficial de Japón?","Geografía",["Yuan","Won","Yen","Dólar"],2,"La moneda oficial de Japón es el yen.")
+ ],
+ [
+  q("¿Qué número primo viene después de 29?","Matemáticas",["30","31","33","35"],1,"31 solo tiene dos divisores positivos: 1 y 31."),
+  q("¿Qué científico desarrolló la teoría de la relatividad?","Física",["Isaac Newton","Albert Einstein","Michael Faraday","James Maxwell"],1,"Albert Einstein desarrolló las teorías especial y general de la relatividad."),
+  q("¿Cuál es el principal gas de la atmósfera terrestre?","Ciencias de la Tierra",["Oxígeno","Dióxido de carbono","Nitrógeno","Argón"],2,"El nitrógeno representa cerca del 78% de la atmósfera terrestre."),
+  q("¿Qué es un algoritmo?","Informática",["Un componente físico","Una secuencia de pasos para resolver un problema","Un tipo de monitor","Un lenguaje exclusivo de internet"],1,"Un algoritmo es un conjunto ordenado y finito de instrucciones para resolver una tarea."),
+  q("¿Qué país fue cuna de los Juegos Olímpicos antiguos?","Historia",["Egipto","Grecia","China","Italia"],1,"Los Juegos Olímpicos antiguos surgieron en Olimpia, en la antigua Grecia.")
+ ],
+ [
+  q("¿Qué número representa el sistema hexadecimal después del 9?","Informática",["10","A","B","F"],1,"En hexadecimal, después del 9 se utilizan las letras A, B, C, D, E y F."),
+  q("¿Cuál es la función principal de los glóbulos rojos?","Biología",["Defender contra virus","Transportar oxígeno","Producir hormonas","Digerir grasas"],1,"Los glóbulos rojos transportan oxígeno gracias a la hemoglobina."),
+  q("¿Qué rama de las matemáticas estudia las relaciones entre ángulos y lados de triángulos?","Matemáticas",["Estadística","Trigonometría","Topología","Aritmética"],1,"La trigonometría estudia las relaciones entre ángulos y lados de los triángulos."),
+  q("¿Qué filósofo formuló la frase 'Pienso, luego existo'?","Filosofía",["Descartes","Kant","Nietzsche","Hume"],0,"René Descartes utilizó la expresión 'Pienso, luego existo' como principio de certeza."),
+  q("¿Qué significa URL en internet?","Tecnología",["Uniform Resource Locator","Universal Reading Link","User Route List","United Resource Language"],0,"URL significa Localizador Uniforme de Recursos; identifica la dirección de un recurso en la web.")
+ ],
+ [
+  q("¿Cuál es el elemento químico cuyo símbolo es Au?","Química",["Plata","Oro","Aluminio","Argón"],1,"Au proviene del nombre latino aurum y representa al oro."),
+  q("¿Qué científico propuso la selección natural como mecanismo evolutivo?","Biología",["Charles Darwin","Louis Pasteur","Gregor Mendel","Robert Hooke"],0,"Charles Darwin explicó la selección natural como mecanismo central de la evolución."),
+  q("¿Qué tipo de memoria pierde su contenido al apagar el computador?","Informática",["ROM","SSD","RAM","Disco óptico"],2,"La memoria RAM es volátil y pierde los datos temporales cuando se apaga el equipo."),
+  q("¿Qué concepto económico representa el valor de la mejor alternativa a la que se renuncia?","Economía",["Inflación","Costo de oportunidad","Oferta agregada","Liquidez"],1,"El costo de oportunidad es el beneficio de la mejor opción descartada."),
+  q("¿Cuál es la velocidad de la luz en el vacío, aproximadamente?","Física",["30.000 km/s","150.000 km/s","300.000 km/s","1.000.000 km/s"],2,"La luz viaja en el vacío a unos 300.000 kilómetros por segundo.")
+ ],
+ [
+  q("¿Qué estructura de datos utiliza nodos conectados por aristas y puede representar redes?","Informática",["Grafo","Pila","Vector","Cola"],0,"Un grafo está formado por vértices y aristas, y permite modelar redes y conexiones."),
+  q("¿Cuál es el pH de una solución neutra a 25 °C?","Química",["0","5","7","14"],2,"A 25 °C, una solución neutra tiene pH 7."),
+  q("¿Qué distribución se representa comúnmente con una curva simétrica en forma de campana?","Estadística",["Uniforme","Normal","Exponencial","Poisson"],1,"La distribución normal tiene forma de campana y es simétrica alrededor de su media."),
+  q("¿Qué ley física establece que la presión de un gas aumenta si disminuye su volumen a temperatura constante?","Física",["Ley de Boyle","Ley de Ohm","Ley de Hooke","Ley de Coulomb"],0,"La ley de Boyle indica que presión y volumen son inversamente proporcionales a temperatura constante."),
+  q("¿Qué término describe especies que solo se encuentran naturalmente en una región determinada?","Biología",["Invasoras","Endémicas","Migratorias","Cosmopolitas"],1,"Una especie endémica es nativa y está restringida a una zona geográfica específica.")
+ ],
+ [
+  q("¿Qué técnica permite separar componentes de una mezcla según su afinidad entre fases?","Química",["Destilación simple únicamente","Cromatografía","Congelación","Combustión"],1,"La cromatografía separa sustancias por su distinta interacción con una fase móvil y una estacionaria."),
+  q("¿Qué teorema establece que todo número entero mayor que 1 tiene una factorización prima única?","Matemáticas",["Teorema fundamental de la aritmética","Teorema de Pitágoras","Teorema de Bayes","Teorema de Rolle"],0,"El teorema fundamental de la aritmética garantiza la unicidad de la factorización en primos."),
+  q("¿Qué tipo de enlace químico implica compartir pares de electrones?","Química",["Iónico","Covalente","Metálico","Nuclear"],1,"En un enlace covalente, los átomos comparten uno o más pares de electrones."),
+  q("¿Qué concepto de seguridad informática busca garantizar que la información no sea alterada sin autorización?","Tecnología",["Disponibilidad","Integridad","Usabilidad","Compresión"],1,"La integridad protege la exactitud y consistencia de los datos frente a modificaciones indebidas."),
+  q("¿Qué paradoja se relaciona con un hotel imaginario que siempre puede alojar a un nuevo huésped aunque esté lleno?","Matemáticas",["Paradoja de Fermi","Hotel de Hilbert","Paradoja del abuelo","Paradoja de Simpson"],1,"El hotel de Hilbert ilustra propiedades contraintuitivas de los conjuntos infinitos.")
+ ]
+];
+levels.forEach((level,i)=>{ level.questions = level.questions.concat(extraQuestions[i]); });
+let activeQuestions = [];
+
+function q(text,category,options,correct,explanation){return {text,category,options,correct,explanation}}
+const PASS_MARK=4, QUESTIONS_PER_LEVEL=5;
+let currentLevel=0,currentQuestion=0,correctCount=0,answered=false,sessionPoints=0;
+let unlocked=Number(localStorage.getItem("bc_unlocked")||0);
+let completed=JSON.parse(localStorage.getItem("bc_completed")||"[]");
+let player=localStorage.getItem("bc_player")||"Jugador";
+const $=id=>document.getElementById(id);
+
+function render(){
+ $("playerLabel").textContent=player;
+ $("completedStat").textContent=completed.length;
+ $("pointsStat").textContent=completed.length*100;
+ $("progressStat").textContent=Math.round(completed.length/levels.length*100)+"%";
+ $("progressBar").style.width=(completed.length/levels.length*100)+"%";
+ $("levelStatus").textContent=completed.length===levels.length?"¡Meta alcanzada!":`Nivel ${unlocked+1} disponible`;
+ $("levelsGrid").innerHTML="";
+ levels.forEach((level,i)=>{
+  const done=completed.includes(i),open=i<=unlocked;
+  const card=document.createElement("article");
+  card.className="level-card "+(done?"done":open?"available":"locked");
+  card.innerHTML=`<div class="level-head"><span class="level-number">NIVEL ${String(i+1).padStart(2,"0")}</span><span class="level-icon">${done?"✅":open?level.icon:"🔒"}</span></div><h3>${level.title}</h3><p>${level.desc}</p><div class="level-bottom"><span>${done?"Superado":open?"5 preguntas · mínimo 4 aciertos":"Bloqueado"}</span><strong>${done?"100/100":open?"Jugar →":"🔒"}</strong></div>`;
+  if(open)card.addEventListener("click",()=>startLevel(i));
+  $("levelsGrid").appendChild(card);
+ });
+}
+function startLevel(i){
+ if(i>unlocked)return;
+ currentLevel=i;currentQuestion=0;correctCount=0;answered=false;
+ // Cada intento selecciona 5 preguntas al azar de un banco más amplio.
+ const pool=[...levels[i].questions];
+ const previous=JSON.parse(localStorage.getItem("bc_last_set_"+i)||"[]");
+ let chosen=[],signature="";
+ for(let attempt=0;attempt<20;attempt++){
+  const shuffled=pool.map((item,index)=>({item,index})).sort(()=>Math.random()-0.5);
+  chosen=shuffled.slice(0,QUESTIONS_PER_LEVEL);
+  signature=chosen.map(x=>x.index).sort((a,b)=>a-b).join(",");
+  if(signature!==previous.join(","))break;
+ }
+ activeQuestions=chosen.map(x=>x.item);
+ localStorage.setItem("bc_last_set_"+i,JSON.stringify(chosen.map(x=>x.index).sort((a,b)=>a-b)));
+ $("resultPanel").classList.add("hidden");$("quizPanel").classList.remove("hidden");
+ $("quizPanel").scrollIntoView({behavior:"smooth",block:"start"});
+ showQuestion();
+}
+function showQuestion(){
+ const level=levels[currentLevel],item=activeQuestions[currentQuestion];
+ answered=false;
+ $("quizEyebrow").textContent=`NIVEL ${currentLevel+1}`;
+ $("quizTitle").textContent=level.title;
+ $("questionCounter").textContent=`Pregunta ${currentQuestion+1} de ${QUESTIONS_PER_LEVEL}`;
+ $("categoryTag").textContent=item.category;
+ $("questionProgress").style.width=((currentQuestion)/QUESTIONS_PER_LEVEL*100)+"%";
+ $("questionText").textContent=item.text;
+ $("scoreLabel").textContent=`Aciertos: ${correctCount}`;
+ $("feedback").className="feedback hidden";$("feedback").textContent="";
+ $("nextButton").disabled=true;
+ $("nextButton").textContent=currentQuestion===QUESTIONS_PER_LEVEL-1?"Ver resultado":"Siguiente pregunta";
+ $("answers").innerHTML="";
+ item.options.forEach((option,index)=>{
+  const btn=document.createElement("button");btn.className="answer";btn.textContent=String.fromCharCode(65+index)+". "+option;
+  btn.addEventListener("click",()=>chooseAnswer(index));$("answers").appendChild(btn);
+ });
+}
+function chooseAnswer(index){
+ if(answered)return;answered=true;
+ const item=activeQuestions[currentQuestion],buttons=[...$("answers").children];
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===item.correct)b.classList.add("correct");if(i===index&&i!==item.correct)b.classList.add("wrong")});
+ const feedback=$("feedback");
+ if(index===item.correct){correctCount++;feedback.className="feedback good";feedback.innerHTML="✓ <strong>¡Correcto!</strong> Muy bien, sigue así."}
+ else{feedback.className="feedback bad";feedback.innerHTML=`✕ <strong>Respuesta incorrecta.</strong> La respuesta correcta es <strong>${item.options[item.correct]}</strong>. ${item.explanation}`}
+ $("scoreLabel").textContent=`Aciertos: ${correctCount}`;
+ $("nextButton").disabled=false;
+}
+function showResult(){
+ $("quizPanel").classList.add("hidden");$("resultPanel").classList.remove("hidden");
+ const passed=correctCount>=PASS_MARK;
+ $("resultIcon").textContent=passed?"🏆":"💪";
+ $("resultTitle").textContent=passed?"¡Nivel superado!":"¡Sigue practicando!";
+ $("resultMessage").textContent=passed?`Excelente, ${player}. Has desbloqueado el siguiente nivel. ¡Continúa avanzando!`:`Necesitas al menos ${PASS_MARK} respuestas correctas para avanzar. Repasa las explicaciones e inténtalo otra vez.`;
+ $("resultScore").textContent=`${correctCount}/5`;
+ $("continueButton").classList.toggle("hidden",!passed||currentLevel===levels.length-1);
+ $("retryButton").textContent="Repetir nivel";
+ if(passed&&!completed.includes(currentLevel)){completed.push(currentLevel);localStorage.setItem("bc_completed",JSON.stringify(completed));sessionPoints+=100}
+ if(passed&&currentLevel<levels.length-1){unlocked=Math.max(unlocked,currentLevel+1);localStorage.setItem("bc_unlocked",String(unlocked))}
+ if(passed&&currentLevel===levels.length-1){$("resultTitle").textContent="¡Eres una leyenda!";$("resultMessage").textContent="Has superado todos los niveles y alcanzado la gran meta de BrainChallenge. ¡Felicitaciones!"}
+ if(!passed)$("continueButton").classList.add("hidden");
+ render();$("resultPanel").scrollIntoView({behavior:"smooth",block:"center"});
+}
+$("nextButton").addEventListener("click",()=>{if(!answered)return;if(currentQuestion<QUESTIONS_PER_LEVEL-1){currentQuestion++;showQuestion()}else showResult()});
+$("closeQuiz").addEventListener("click",()=>{$("quizPanel").classList.add("hidden")});
+$("retryButton").addEventListener("click",()=>startLevel(currentLevel));
+$("continueButton").addEventListener("click",()=>startLevel(currentLevel+1));
+$("nameButton").addEventListener("click",()=>{const value=prompt("¿Cómo quieres que te llamemos?",player);if(value&&value.trim()){player=value.trim().slice(0,24);localStorage.setItem("bc_player",player);render()}});
+render();
+
+</script>
+</body>
+</html>
